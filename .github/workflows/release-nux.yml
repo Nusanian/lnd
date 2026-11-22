@@ -1,6 +1,9 @@
 name: Release build (nux)
 
 # Membangun binary lnd-nux (lnd + lncli) untuk komunitas.
+# Standar build Nusacoin (NUX, 23 Nov 2026): RELEASE_TAGS (termasuk invoicesrpc)
+# + patch 14 hari (lnd 4c59bb2a + btcwallet 23665fb9) — rilis tanpa ini bikin node
+# tidak sync saat paceklik mining. Jangan hapus pagar smoke test di bawah.
 # Trigger:
 #   - push tag seperti v0.1.0-nux1  -> build + publish ke GitHub Release
 #   - workflow_dispatch             -> build saja (artefak), untuk tes
@@ -48,15 +51,19 @@ jobs:
           GOARCH: ${{ matrix.goarch }}
         run: |
           LDFLAGS="-s -w -buildid= -X github.com/lightningnetwork/lnd/build.Commit=${{ env.COMMIT }}"
+          # Standar Nusacoin: RELEASE_TAGS (termasuk invoicesrpc untuk hold invoice).
+          TAGS="autopilotrpc signrpc walletrpc chainrpc invoicesrpc watchtowerrpc neutrinorpc monitoring peersrpc kvdb_postgres kvdb_etcd kvdb_sqlite"
           mkdir -p dist
-          go build -trimpath -ldflags "$LDFLAGS" -o dist/lnd ./cmd/lnd
-          go build -trimpath -ldflags "$LDFLAGS" -o dist/lncli ./cmd/lncli
+          go build -trimpath -ldflags "$LDFLAGS" -tags "$TAGS" -o dist/lnd ./cmd/lnd
+          go build -trimpath -ldflags "$LDFLAGS" -tags "$TAGS" -o dist/lncli ./cmd/lncli
 
       - name: smoke test binary (amd64)
         if: matrix.goarch == 'amd64'
         run: |
           ./dist/lnd --version
           ./dist/lncli --version
+          # Pagar standar: hold invoice harus ada (gagal bila invoicesrpc hilang).
+          ./dist/lncli addholdinvoice --help | grep -q "Add a new hold invoice"
 
       - name: package tarball + checksum
         run: |
