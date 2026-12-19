@@ -47,7 +47,15 @@ const (
 	// fakeHopHintCapacity is the capacity we assume for hop hint channels.
 	// This is a high number, which expresses that a hop hint channel should
 	// be able to route payments.
-	fakeHopHintCapacity = btcutil.Amount(10 * btcutil.SatoshiPerBitcoin)
+	//
+	// Nusacoin: upstream's 10 BTC assumption is only 10 NUX here, while
+	// ELNUX/LSP channels and coordinator payments routinely exceed that.
+	// With a 10 NUX assumed capacity, pathfinding gives every larger
+	// hop-hint payment zero probability, so MPP halving shards it below
+	// 10 NUX and large invoices never complete (field incident
+	// 18-19 Dec 2026, 367.5 NUX return payment). Assume 5,000 NUX,
+	// matching the largest channel capacity we serve.
+	fakeHopHintCapacity = btcutil.Amount(5000 * btcutil.SatoshiPerBitcoin)
 )
 
 // pathFinder defines the interface of a path finding algorithm.
