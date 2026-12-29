@@ -92,7 +92,7 @@ jobs:
           body: |
             ## lnd-nux ${{ env.VERSION }}
 
-            Binary siap pakai untuk komunitas Nusacoin (fase testnet).
+            Binary siap pakai untuk komunitas Nusacoin (mainnet + testnet).
             Tanpa perlu install Go — download, extract, jalankan.
 
             - Berisi `lnd` dan `lncli` untuk `linux/amd64` dan `linux/arm64`
